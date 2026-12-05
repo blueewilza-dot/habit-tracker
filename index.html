@@ -43,40 +43,73 @@ h2{font-size:16px;margin:6px 0 8px}
 .row{display:flex;justify-content:space-between;align-items:center;background:var(--c);border-radius:16px;padding:14px;margin-bottom:9px}
 .empty{text-align:center;color:var(--m);padding:30px 10px}
 .lbl{font-size:13px;color:var(--m)}
+
+.md{font-size:13px;line-height:1.5}.md p{margin:0 0 6px}.md ul{margin:0 0 6px;padding-left:18px}.md h4{margin:0 0 4px;font-size:14px}.md code{background:var(--e);padding:1px 5px;border-radius:5px;font-size:12px}.md a{color:var(--p)}
+.cd{font-size:12px;color:var(--m);margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.big{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 14px}.big button{aspect-ratio:1;border:0;border-radius:7px;background:var(--e);padding:0}.big .t{outline:2px solid var(--t)}
+.bar2{height:9px;background:var(--e);border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar2 div{height:100%;border-radius:6px}
+.sheet{max-height:88vh;overflow:auto}.sheet textarea{width:100%;padding:12px;border-radius:14px;border:1px solid var(--e);background:var(--bg);color:var(--t);font-size:15px;margin:6px 0 12px;font-family:inherit;resize:vertical}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px}.tg small{color:var(--m);display:block}
+.sw{width:46px;height:26px;border-radius:14px;background:var(--e);position:relative;border:0;flex:none}.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--p)}.sw.on:after{left:23px}
+.pf{display:flex;align-items:center;gap:12px;margin-bottom:12px}.av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#6C5CE7,#A29BFE);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.pill{display:inline-block;background:var(--e);border-radius:12px;padding:2px 8px;font-size:11px;color:var(--m)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:20}
+.btn.s{width:auto;padding:8px 18px}
 </style></head><body>
 <div id="app"></div>
 <button class="fab" id="fab" aria-label="Tambah kebiasaan">+</button>
 <div class="nav"><div id="nav"></div></div>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<canvas id="cf"></canvas><div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
 const DAYS=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],MON=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],DAYF=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const EM=["🏃","💧","📚","🧘","💪","🥗","😴","✍️","🎸","🧹","💊","🚶"],COL=["#FF8A5B","#4DB6E8","#8E7CF0","#3DCB9A","#FF6B8B","#F5B83D"];
 const K="habit-tracker-v1";
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.habits)S={habits:[],dark:false,seeded:false};
-if(!S.seeded){S.habits=[{id:1,e:"🏃",n:"Lari pagi",t:"30 menit",c:COL[0],log:{}},{id:2,e:"💧",n:"Minum 8 gelas",t:"2 liter",c:COL[1],log:{}},{id:3,e:"📚",n:"Baca buku",t:"20 halaman",c:COL[2],log:{}}];S.seeded=true}
+S.profile=S.profile||{name:"",bio:"",pub:false};
+if(!S.seeded){S.habits=[{id:1,e:"🏃",n:"Lari pagi",t:"30 menit",d:"Lari **30 menit** sebelum sarapan.",c:COL[0],pub:false,log:{}},{id:2,e:"💧",n:"Minum 8 gelas",t:"2 liter",d:"Air putih **2 liter** per hari.",c:COL[1],pub:false,log:{}},{id:3,e:"📚",n:"Baca buku",t:"20 halaman",d:"Baca minimal *20 halaman* sebelum tidur.",c:COL[2],pub:false,log:{}}];S.seeded=true}
+S.habits.forEach(h=>{h.d=h.d||"";h.pub=!!h.pub;h.log=h.log||{}});
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=new Date();today.setHours(0,0,0,0);
-let sel=ds(today),view="today";
+let sel=ds(today),view="today",openId=0,RO=null;
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-function streak(h){let d=new Date(today),n=0;if(!h.log[ds(d)])d=addD(d,-1);while(h.log[ds(d)]){n++;d=addD(d,-1)}return n}
+const logOf=h=>h.log;
+function streakL(log){let d=new Date(today),n=0;if(!log[ds(d)])d=addD(d,-1);while(log[ds(d)]){n++;d=addD(d,-1)}return n}
+const streak=h=>streakL(h.log);
 function best(h){const k=Object.keys(h.log).sort();let b=0,c=0,p=null;for(const x of k){const d=new Date(x+"T00:00:00");c=(p&&Math.round((d-p)/864e5)===1)?c+1:1;b=Math.max(b,c);p=d}return b}
 function weekDays(){const m=addD(today,-((today.getDay()+6)%7));return[...Array(7)].map((_,i)=>addD(m,i))}
-function toggle(id){const h=S.habits.find(x=>x.id===id);if(h.log[sel])delete h.log[sel];else h.log[sel]=1;save();render()}
+const rate=h=>Math.min(100,Math.round(Object.keys(h.log).length/40*100));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function md(t){const L=esc(t||"").split(/\r?\n/);let o="",ul=false;const inl=x=>x.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ for(const l of L){const m=l.match(/^\s*[-*]\s+(.*)/);if(m){if(!ul){o+="<ul>";ul=true}o+="<li>"+inl(m[1])+"</li>";continue}if(ul){o+="</ul>";ul=false}if(/^#{1,3}\s/.test(l))o+="<h4>"+inl(l.replace(/^#+\s/,""))+"</h4>";else if(l.trim())o+="<p>"+inl(l)+"</p>"}
+ if(ul)o+="</ul>";return o}
+function confetti(){const c=document.getElementById("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=[...Array(90)].map(()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,r:Math.random()*6+3,c:COL[Math.floor(Math.random()*COL.length)],a:Math.random()*6}));let f=0;(function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.a+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++f<90)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})()}
+function toggle(id,day){const h=S.habits.find(x=>x.id===id),k=day||sel;if(h.log[k])delete h.log[k];else{h.log[k]=1;if(k===ds(today))confetti()}save();render();if(openId)detail(openId)}
+function heatGrid(h,n,interact){let o="";for(let i=n-1;i>=0;i--){const d=addD(today,-i),k=ds(d);o+=`<button ${interact?`onclick="toggle(${h.id},'${k}')"`:"disabled"} title="${k}" class="${i===0?"t":""}" style="${h.log[k]?"background:"+h.c:""}"></button>`}return `<div class="big">${o}</div>`}
+function miniHeat(h){let o="";for(let i=48;i>=0;i--){o+=`<i style="width:8px;height:8px;border-radius:2px;background:${h.log[ds(addD(today,-i))]?h.c:"var(--e)"}"></i>`}return `<div style="display:grid;grid-template-columns:repeat(7,8px);gap:2px;align-content:center">${o}</div>`}
 function renderToday(){
  const sd=new Date(sel+"T00:00:00"),done=S.habits.filter(h=>h.log[sel]).length,tot=S.habits.length,pc=tot?Math.round(done/tot*100):0;
  const strip=[...Array(6)].map((_,i)=>addD(today,i-3)).map(d=>`<button class="${ds(d)===sel?"on":""}" onclick="sel='${ds(d)}';render()">${DAYS[d.getDay()]}<b>${d.getDate()}</b></button>`).join("");
  const msg=!tot?"Tambah kebiasaan dulu":pc==100?"Mantap, semua beres! 🎉":pc>=50?"Sedikit lagi! 💪":"Yuk mulai! 🚀";
  const cards=S.habits.map(h=>{const wd=weekDays().map(d=>`<span class="d" style="${h.log[ds(d)]?"background:"+h.c:""}">${h.log[ds(d)]?"✓":""}</span>`).join("");const on=h.log[sel];
- return `<div class="card"><div class="ic" style="background:${h.c}22">${h.e}</div><div class="mid" onclick="edit(${h.id})"><b>${esc(h.n)}</b><small>${esc(h.t||"")}${h.t?" · ":""}🔥 ${streak(h)} hari</small><div class="dots">${wd}</div></div><button class="chk" style="border-color:${h.c};background:${on?h.c:"transparent"}" onclick="toggle(${h.id})">${on?"✓":""}</button></div>`}).join("");
- return `<h1>Halo 👋</h1><div class="sub">${DAYF[sd.getDay()]}, ${sd.getDate()} ${MON[sd.getMonth()]} · Yuk jaga kebiasaanmu!</div><div class="week">${strip}</div>
- <div class="prog"><div><small>Progres ${sel===ds(today)?"hari ini":"hari ini (dipilih)"}</small><br><b>${done} dari ${tot}</b><br><small>${msg}</small></div><div class="ring" style="background:conic-gradient(#fff ${pc}%,#ffffff44 0)"><span>${pc}%</span></div></div>
+ return `<div class="card"><div class="ic" style="background:${h.c}22">${h.e}</div><div class="mid" onclick="detail(${h.id})"><b>${esc(h.n)}${h.pub?' <span class="pill">publik</span>':""}</b><small>${esc(h.t||"")}${h.t?" · ":""}🔥 ${streak(h)} hari</small>${h.d?`<div class="cd">${esc(h.d.replace(/[*_`#]/g,""))}</div>`:""}<div class="dots">${wd}</div></div><button class="chk" style="border-color:${h.c};background:${on?h.c:"transparent"}" onclick="toggle(${h.id})">${on?"✓":""}</button></div>`}).join("");
+ return `<h1>Halo${S.profile.name?", "+esc(S.profile.name):""} 👋</h1><div class="sub">${DAYF[sd.getDay()]}, ${sd.getDate()} ${MON[sd.getMonth()]} · Yuk jaga kebiasaanmu!</div><div class="week">${strip}</div>
+ <div class="prog"><div><small>Progres ${sel===ds(today)?"hari ini":"hari dipilih"}</small><br><b>${done} dari ${tot}</b><br><small>${msg}</small></div><div class="ring" style="background:conic-gradient(#fff ${pc}%,#ffffff44 0)"><span>${pc}%</span></div></div>
  <h2>Kebiasaan</h2>${cards||'<div class="empty">Belum ada kebiasaan.<br>Tekan tombol + untuk menambah.</div>'}`}
+function detail(id){const h=S.habits.find(x=>x.id===id);if(!h)return;openId=id;const on=h.log[ds(today)];
+ document.getElementById("sheet").innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="ic" style="background:${h.c}22">${h.e}</div><div><b style="font-size:18px">${esc(h.n)}</b><div class="lbl">${esc(h.t||"")}${h.t?" · ":""}🔥 ${streak(h)} hari · terbaik ${best(h)}</div></div></div>
+ <div class="md">${md(h.d)||'<span class="lbl">Belum ada deskripsi.</span>'}</div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:12px"><span>Tingkat selesai (target 40 hari)</span><b>${rate(h)}%</b></div><div class="bar2"><div style="width:${rate(h)}%;background:${h.c}"></div></div>
+ <div class="lbl">49 hari terakhir (ketuk kotak untuk ubah)</div>${heatGrid(h,49,true)}
+ <button class="btn" style="background:${h.c}" onclick="toggle(${h.id},'${ds(today)}')">${on?"Batalkan centang hari ini":"✓ Selesai hari ini"}</button>
+ <button class="btn g" onclick="edit(${h.id})">Ubah</button><button class="btn r" style="margin-top:8px" onclick="askDel(${h.id})">Hapus</button><button class="btn g" onclick="cl()">Tutup</button>`;
+ document.getElementById("modal").classList.add("s")}
+function askDel(id){const h=S.habits.find(x=>x.id===id);const v=prompt('Untuk menghapus "'+h.n+'" beserta riwayatnya, ketik: hapus');if(v&&v.trim().toLowerCase()==="hapus"){S.habits=S.habits.filter(x=>x.id!==id);save();cl();render()}else if(v!==null)alert("Tulisan tidak cocok, tidak jadi dihapus.")}
 function renderWeek(){
  const wd=weekDays();
  const head=wd.map(d=>`<div style="flex:1;text-align:center;font-size:11px;color:var(--m)">${DAYS[d.getDay()]}<br><b style="color:var(--t)">${d.getDate()}</b></div>`).join("");
- const rows=S.habits.map(h=>`<div class="box"><div style="font-weight:700;margin-bottom:8px">${h.e} ${esc(h.n)}</div><div style="display:flex;gap:4px">${wd.map(d=>`<div style="flex:1;text-align:center"><button onclick="sel='${ds(d)}';toggle(${h.id})" style="width:36px;height:36px;border-radius:12px;border:0;color:#fff;font-weight:700;background:${h.log[ds(d)]?h.c:"var(--e)"}">${h.log[ds(d)]?"✓":""}</button></div>`).join("")}</div></div>`).join("");
+ const rows=S.habits.map(h=>`<div class="box"><div style="font-weight:700;margin-bottom:8px">${h.e} ${esc(h.n)}</div><div style="display:flex;gap:4px">${wd.map(d=>`<div style="flex:1;text-align:center"><button onclick="toggle(${h.id},'${ds(d)}')" style="width:36px;height:36px;border-radius:12px;border:0;color:#fff;font-weight:700;background:${h.log[ds(d)]?h.c:"var(--e)"}">${h.log[ds(d)]?"✓":""}</button></div>`).join("")}</div></div>`).join("");
  return `<h1>Minggu Ini 📅</h1><div class="sub">Senin - Minggu</div><div style="display:flex;gap:4px;margin-bottom:8px;padding:0 8px">${head}</div>${rows||'<div class="empty">Belum ada kebiasaan.</div>'}`}
 function renderStats(){
  const wd=weekDays(),per=wd.map(d=>S.habits.filter(h=>h.log[ds(d)]).length),mx=Math.max(1,S.habits.length);
@@ -85,28 +118,42 @@ function renderStats(){
  const pct=possible?Math.round(doneN/possible*100):0;
  const bars=wd.map((d,i)=>`<div class="bw"><div class="bar ${ds(d)===ds(today)?"t":""}" style="height:${per[i]/mx*120}px"></div>${DAYS[d.getDay()]}</div>`).join("");
  const heat=[...Array(28)].map((_,i)=>{const d=addD(today,i-27);const n=S.habits.filter(h=>h.log[ds(d)]).length;return `<i style="opacity:${S.habits.length?.15+.85*n/S.habits.length:.15}"></i>`}).join("");
+ const per2=S.habits.map(h=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${h.e} ${esc(h.n)}</span><b>${rate(h)}%</b></div><div class="bar2" style="margin:4px 0"><div style="width:${rate(h)}%;background:${h.c}"></div></div></div>`).join("");
  const top=[...S.habits].sort((a,b)=>streak(b)-streak(a))[0];
  const tip=top&&streak(top)>0?`<b>Hebat!</b><br>${esc(top.n)} sudah ${streak(top)} hari beruntun. Pertahankan!`:`<b>Ayo mulai!</b><br>Centang satu kebiasaan hari ini untuk memulai streak.`;
  return `<h1>Statistik 📊</h1><div class="sub">Ringkasan kebiasaanmu</div><div class="stats"><div class="st"><b>🔥 ${bs}</b><small>Streak terbaik</small></div><div class="st"><b>${pct}%</b><small>Selesai (28 hari)</small></div><div class="st"><b>${tc}</b><small>Total centang</small></div></div>
- <div class="box"><h3>Tampilan mingguan (kebiasaan selesai per hari)</h3><div class="bars">${bars}</div></div><div class="box"><h3>Konsistensi 4 minggu terakhir</h3><div class="heat">${heat}</div></div><div class="tip">${tip}</div>`}
-function renderSet(){return `<h1>Atur ⚙️</h1><div class="sub">Data tersimpan di HP ini</div>
- <div class="row"><span>Mode gelap</span><button class="btn" style="width:auto;padding:8px 18px" onclick="S.dark=!S.dark;save();render()">${S.dark?"Nyala":"Mati"}</button></div>
- <div class="row"><span>Cadangkan data</span><button class="btn" style="width:auto;padding:8px 18px" onclick="exp()">Unduh</button></div>
- <div class="row"><span>Hapus semua data</span><button class="btn r" style="width:auto;padding:8px 18px" onclick="if(confirm('Hapus semua kebiasaan dan riwayat?')){S={habits:[],dark:S.dark,seeded:true};save();render()}">Hapus</button></div>`}
+ <div class="box"><h3>Tampilan mingguan (kebiasaan selesai per hari)</h3><div class="bars">${bars}</div></div><div class="box"><h3>Konsistensi 4 minggu terakhir</h3><div class="heat">${heat}</div></div>${S.habits.length?`<div class="box"><h3>Tingkat selesai per kebiasaan</h3>${per2}</div>`:""}<div class="tip">${tip}</div>`}
+function shareLink(){const p={n:S.profile.name,b:S.profile.bio,h:S.habits.filter(h=>h.pub).map(h=>({e:h.e,n:h.n,d:h.d,c:h.c,l:Object.keys(h.log).filter(k=>k>=ds(addD(today,-120)))}))};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(p))));return location.origin+location.pathname+"#u="+b}
+async function doShare(){if(!S.profile.pub){alert("Aktifkan dulu 'Profil publik'.");return}const u=shareLink();if(navigator.share){try{await navigator.share({title:"Kebiasaanku",url:u});return}catch(e){}}try{await navigator.clipboard.writeText(u);alert("Link profil disalin. Kirim ke temanmu.")}catch(e){prompt("Salin link ini:",u)}}
+function setProf(k,v){S.profile[k]=v;save()}
+function renderSet(){const p=S.profile;const pubs=S.habits.map(h=>`<div class="tg"><span>${h.e} ${esc(h.n)}<small>${h.pub?"Publik (muncul di profil)":"Privat"}</small></span><button class="sw ${h.pub?"on":""}" onclick="S.habits.find(x=>x.id===${h.id}).pub=!S.habits.find(x=>x.id===${h.id}).pub;save();render()"></button></div>`).join("");
+ return `<h1>Atur ⚙️</h1><div class="sub">Data tersimpan di HP ini</div>
+ <div class="box"><h3>Profil</h3><div class="pf"><div class="av">${esc((p.name||"?").charAt(0).toUpperCase())}</div><div class="lbl">Tampil di sapaan dan profil publik</div></div>
+ <input style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--e);background:var(--bg);color:var(--t);font-size:16px;margin-bottom:8px" maxlength="30" placeholder="Nama" value="${esc(p.name)}" oninput="setProf('name',this.value)">
+ <textarea rows="2" maxlength="140" placeholder="Bio singkat (opsional)" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--e);background:var(--bg);color:var(--t);font-size:15px;font-family:inherit" oninput="setProf('bio',this.value)">${esc(p.bio)}</textarea></div>
+ <div class="box"><h3>Profil publik</h3><div class="tg"><span>Profil publik<small>Kalau mati, tidak ada yang bisa dibagikan</small></span><button class="sw ${p.pub?"on":""}" onclick="S.profile.pub=!S.profile.pub;save();render()"></button></div>${p.pub?pubs+'<button class="btn" onclick="doShare()">Bagikan link profil</button><div class="lbl" style="margin-top:6px">Link berisi salinan kebiasaan publik (hanya lihat). Perubahan baru perlu dibagikan ulang.</div>':""}</div>
+ <div class="row"><span>Mode gelap</span><button class="btn s" onclick="S.dark=!S.dark;save();render()">${S.dark?"Nyala":"Mati"}</button></div>
+ <div class="row"><span>Cadangkan data</span><button class="btn s" onclick="exp()">Unduh</button></div>
+ <div class="row"><span>Pulihkan dari cadangan</span><button class="btn s" onclick="document.getElementById('imp').click()">Pilih file</button><input type="file" id="imp" accept=".json,application/json" hidden onchange="imp(this.files[0])"></div>
+ <div class="row"><span>Hapus semua data</span><button class="btn r s" onclick="if(prompt('Ketik: hapus semua')==='hapus semua'){S={habits:[],dark:S.dark,seeded:true,profile:{name:'',bio:'',pub:false}};save();render()}">Hapus</button></div>`}
 function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="kebiasaan-backup.json";a.click()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.habits)throw 0;if(confirm("Timpa data sekarang dengan cadangan ini?")){S=d;S.profile=S.profile||{name:"",bio:"",pub:false};S.habits.forEach(h=>{h.d=h.d||"";h.pub=!!h.pub;h.log=h.log||{}});S.seeded=true;save();render()}}catch(e){alert("File cadangan tidak valid.")}};r.readAsText(f)}
 let form={};
-function edit(id){const h=id?S.habits.find(x=>x.id===id):null;form=h?{...h}:{e:EM[0],c:COL[0],n:"",t:""};form.id=id||0;
- document.getElementById("sheet").innerHTML=`<h2>${h?"Ubah":"Tambah"} kebiasaan</h2><span class="lbl">Nama</span><input id="fn" maxlength="30" placeholder="Contoh: Olahraga" value="${esc(form.n)}"><span class="lbl">Target (opsional)</span><input id="ft" maxlength="24" placeholder="Contoh: 30 menit" value="${esc(form.t||"")}"><span class="lbl">Ikon</span><div class="pick" id="pe">${EM.map(x=>`<button class="${x===form.e?"on":""}" onclick="form.e='${x}';pk()">${x}</button>`).join("")}</div><span class="lbl">Warna</span><div class="pick col" id="pc">${COL.map(x=>`<button style="background:${x}" class="${x===form.c?"on":""}" onclick="form.c='${x}';pk()"></button>`).join("")}</div><button class="btn" onclick="sv()">Simpan</button>${h?'<button class="btn r" style="margin-top:8px" onclick="del()">Hapus kebiasaan</button>':""}<button class="btn g" onclick="cl()">Batal</button>`;
+function edit(id){const h=id?S.habits.find(x=>x.id===id):null;form=h?{...h}:{e:EM[0],c:COL[0],n:"",t:"",d:"",pub:false};form.id=id||0;
+ document.getElementById("sheet").innerHTML=`<h2>${h?"Ubah":"Tambah"} kebiasaan</h2><span class="lbl">Nama</span><input id="fn" maxlength="30" placeholder="Contoh: Olahraga" value="${esc(form.n)}"><span class="lbl">Target (opsional)</span><input id="ft" maxlength="24" placeholder="Contoh: 30 menit" value="${esc(form.t||"")}"><span class="lbl">Deskripsi (mendukung Markdown: **tebal**, *miring*, - daftar)</span><textarea id="fd" rows="4" maxlength="500" placeholder="Catatan, alasan, atau rencanamu...">${esc(form.d||"")}</textarea><span class="lbl">Ikon</span><div class="pick" id="pe">${EM.map(x=>`<button class="${x===form.e?"on":""}" onclick="form.e='${x}';pk()">${x}</button>`).join("")}</div><span class="lbl">Warna</span><div class="pick col" id="pc">${COL.map(x=>`<button style="background:${x}" class="${x===form.c?"on":""}" onclick="form.c='${x}';pk()"></button>`).join("")}</div><div class="tg"><span>Kebiasaan publik<small>Muncul di profil publik jika diaktifkan di Atur</small></span><button class="sw ${form.pub?"on":""}" id="fp" onclick="pk();form.pub=!form.pub;this.classList.toggle('on')"></button></div><button class="btn" onclick="sv()">Simpan</button>${h?'<button class="btn r" style="margin-top:8px" onclick="askDel('+id+')">Hapus kebiasaan</button>':""}<button class="btn g" onclick="cl()">Batal</button>`;
  document.getElementById("modal").classList.add("s")}
-function pk(){form.n=document.getElementById("fn").value;form.t=document.getElementById("ft").value;[...document.querySelectorAll("#pe button")].forEach((b,i)=>b.className=EM[i]===form.e?"on":"");[...document.querySelectorAll("#pc button")].forEach((b,i)=>b.className=COL[i]===form.c?"on":"")}
-function cl(){document.getElementById("modal").classList.remove("s")}
-function sv(){const n=document.getElementById("fn").value.trim();if(!n){alert("Isi nama kebiasaan dulu ya");return}const t=document.getElementById("ft").value.trim();
- if(form.id){const h=S.habits.find(x=>x.id===form.id);Object.assign(h,{n,t,e:form.e,c:form.c})}else S.habits.push({id:Date.now(),n,t,e:form.e,c:form.c,log:{}});save();cl();render()}
-function del(){if(confirm("Hapus kebiasaan ini beserta riwayatnya?")){S.habits=S.habits.filter(x=>x.id!==form.id);save();cl();render()}}
+function pk(){form.n=document.getElementById("fn").value;form.t=document.getElementById("ft").value;form.d=document.getElementById("fd").value;[...document.querySelectorAll("#pe button")].forEach((b,i)=>b.className=EM[i]===form.e?"on":"");[...document.querySelectorAll("#pc button")].forEach((b,i)=>b.className=COL[i]===form.c?"on":"")}
+function cl(){openId=0;document.getElementById("modal").classList.remove("s")}
+function sv(){pk();const n=form.n.trim();if(!n){alert("Isi nama kebiasaan dulu ya");return}const t=form.t.trim(),d=form.d.trim();
+ if(form.id){const h=S.habits.find(x=>x.id===form.id);Object.assign(h,{n,t,d,e:form.e,c:form.c,pub:!!form.pub})}else S.habits.push({id:Date.now(),n,t,d,e:form.e,c:form.c,pub:!!form.pub,log:{}});save();cl();render()}
+function renderRO(){const p=RO;const hs=(p.h||[]).map(h=>{const log={};(h.l||[]).forEach(k=>log[k]=1);const hh={c:h.c||"#6C5CE7",log};return `<div class="box"><div style="font-weight:700">${esc(h.e||"")} ${esc(h.n||"")}</div><div class="lbl">🔥 ${streakL(log)} hari · ${Math.min(100,Math.round(Object.keys(log).length/40*100))}% selesai</div><div class="md" style="margin-top:6px">${md(h.d)}</div>${heatGrid(hh,49,false)}</div>`}).join("");
+ return `<div class="pf"><div class="av">${esc((p.n||"?").charAt(0).toUpperCase())}</div><div><h1 style="font-size:22px">${esc(p.n||"Pengguna")}</h1><div class="lbl">${esc(p.b||"")}</div></div></div><div class="pill" style="margin-bottom:12px">Profil publik · hanya lihat</div>${hs||'<div class="empty">Belum ada kebiasaan publik.</div>'}<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${location.pathname}" onclick="RO=null;history.replaceState(null,'',location.pathname);render();return false">Buka aplikasiku</a>`}
 document.getElementById("fab").onclick=()=>edit(0);
 document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")cl()};
+function readHash(){RO=null;if(location.hash.startsWith("#u=")){try{RO=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3)),c=>c.charCodeAt(0))))}catch(e){RO=null}}}
+addEventListener("hashchange",()=>{readHash();render()});readHash();
 function render(){document.body.classList.toggle("dark",!!S.dark);
+ if(RO){document.getElementById("app").innerHTML=renderRO();document.getElementById("fab").style.display="none";document.getElementById("nav").innerHTML="";return}
  document.getElementById("app").innerHTML={today:renderToday,week:renderWeek,stats:renderStats,set:renderSet}[view]();
  document.getElementById("fab").style.display=view==="set"?"none":"block";
  document.getElementById("nav").innerHTML=[["today","⌂","Hari Ini"],["week","▦","Minggu"],["stats","▮","Statistik"],["set","≡","Atur"]].map(([k,i,l])=>`<button class="${view===k?"a":""}" onclick="view='${k}';render();scrollTo(0,0)"><i>${i}</i>${l}</button>`).join("")}
