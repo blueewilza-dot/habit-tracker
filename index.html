@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6C5CE7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Kebiasaan</title>
+<style>
+:root{--p:#6C5CE7;--bg:#F7F8FC;--t:#1b1b2f;--m:#8a8fa3;--c:#fff;--e:#EEF0F5}
+body.dark{--bg:#14141f;--t:#f2f2f8;--m:#9a9fb5;--c:#1f1f2e;--e:#2c2c3e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+#app{max-width:480px;margin:0 auto;padding:18px 18px 110px;padding-top:calc(18px + env(safe-area-inset-top))}
+h1{margin:0;font-size:26px}.sub{color:var(--m);font-size:14px;margin:2px 0 14px}
+.week{display:flex;justify-content:space-between;gap:6px;margin:8px 0 14px}
+.week button{flex:1;border:0;background:var(--c);color:var(--m);border-radius:16px;padding:8px 0;font-size:12px}
+.week button b{display:block;font-size:17px;color:var(--t)}
+.week .on{background:var(--p);color:#fff}.week .on b{color:#fff}
+.prog{background:linear-gradient(120deg,#6C5CE7,#A29BFE);color:#fff;border-radius:22px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.prog b{font-size:30px}.ring{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ring span{width:50px;height:50px;border-radius:50%;background:#7a6bec;display:flex;align-items:center;justify-content:center;font-weight:700}
+h2{font-size:16px;margin:6px 0 8px}
+.card{background:var(--c);border-radius:20px;padding:11px 12px;display:flex;align-items:center;gap:12px;margin-bottom:9px;box-shadow:0 4px 12px #0000000d}
+.ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.mid{flex:1;min-width:0}.mid b{display:block;font-size:15px}.mid small{color:var(--m);font-size:12px}
+.dots{display:flex;gap:4px;margin-top:6px}.d{width:20px;height:20px;border-radius:7px;background:var(--e);color:#fff;font-size:11px;text-align:center;line-height:20px}
+.chk{width:36px;height:36px;border-radius:50%;border:2px solid;background:transparent;color:#fff;font-size:18px;font-weight:700;flex:none}
+.fab{position:fixed;right:max(20px,calc(50% - 220px));bottom:86px;width:58px;height:58px;border-radius:50%;border:0;background:#FF6B6B;color:#fff;font-size:34px;box-shadow:0 8px 18px #ff6b6b66}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--c);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px #0000000d}
+.nav div{display:flex;width:100%;max-width:480px}
+.nav button{flex:1;border:0;background:none;color:var(--m);font-size:11px;padding:9px 0}.nav button i{display:block;font-style:normal;font-size:21px}.nav .a{color:var(--p);font-weight:700}
+.stats{display:flex;gap:10px;margin-bottom:12px}.st{flex:1;background:var(--c);border-radius:18px;padding:12px;text-align:center}.st b{font-size:22px;display:block}.st small{color:var(--m);font-size:11px}
+.box{background:var(--c);border-radius:20px;padding:14px;margin-bottom:12px}.box h3{margin:0 0 10px;font-size:14px}
+.bars{display:flex;justify-content:space-between;align-items:flex-end;height:150px}.bw{text-align:center;font-size:11px;color:var(--m);flex:1}.bar{width:60%;margin:0 auto 4px;border-radius:9px;background:#C9C3F7;min-height:4px}.bar.t{background:var(--p)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.heat i{height:24px;border-radius:7px;background:#3DCB9A}
+.tip{background:#FFF4E5;color:#5a4300;border-radius:20px;padding:14px;font-size:14px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}.modal.s{display:flex}
+.sheet{background:var(--c);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.sheet input{width:100%;padding:12px;border-radius:14px;border:1px solid var(--e);background:var(--bg);color:var(--t);font-size:16px;margin:6px 0 12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.pick button{width:42px;height:42px;border-radius:12px;border:2px solid transparent;background:var(--e);font-size:22px}.pick .on{border-color:var(--p)}
+.pick.col button{border-radius:50%;width:34px;height:34px}
+.btn{width:100%;border:0;background:var(--p);color:#fff;padding:14px;border-radius:16px;font-size:16px;font-weight:700}.btn.g{background:var(--e);color:var(--t);margin-top:8px}.btn.r{background:#FF6B6B}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--c);border-radius:16px;padding:14px;margin-bottom:9px}
+.empty{text-align:center;color:var(--m);padding:30px 10px}
+.lbl{font-size:13px;color:var(--m)}
+</style></head><body>
+<div id="app"></div>
+<button class="fab" id="fab" aria-label="Tambah kebiasaan">+</button>
+<div class="nav"><div id="nav"></div></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+const DAYS=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],MON=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],DAYF=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const EM=["🏃","💧","📚","🧘","💪","🥗","😴","✍️","🎸","🧹","💊","🚶"],COL=["#FF8A5B","#4DB6E8","#8E7CF0","#3DCB9A","#FF6B8B","#F5B83D"];
+const K="habit-tracker-v1";
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.habits)S={habits:[],dark:false,seeded:false};
+if(!S.seeded){S.habits=[{id:1,e:"🏃",n:"Lari pagi",t:"30 menit",c:COL[0],log:{}},{id:2,e:"💧",n:"Minum 8 gelas",t:"2 liter",c:COL[1],log:{}},{id:3,e:"📚",n:"Baca buku",t:"20 halaman",c:COL[2],log:{}}];S.seeded=true}
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=new Date();today.setHours(0,0,0,0);
+let sel=ds(today),view="today";
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function streak(h){let d=new Date(today),n=0;if(!h.log[ds(d)])d=addD(d,-1);while(h.log[ds(d)]){n++;d=addD(d,-1)}return n}
+function best(h){const k=Object.keys(h.log).sort();let b=0,c=0,p=null;for(const x of k){const d=new Date(x+"T00:00:00");c=(p&&Math.round((d-p)/864e5)===1)?c+1:1;b=Math.max(b,c);p=d}return b}
+function weekDays(){const m=addD(today,-((today.getDay()+6)%7));return[...Array(7)].map((_,i)=>addD(m,i))}
+function toggle(id){const h=S.habits.find(x=>x.id===id);if(h.log[sel])delete h.log[sel];else h.log[sel]=1;save();render()}
+function renderToday(){
+ const sd=new Date(sel+"T00:00:00"),done=S.habits.filter(h=>h.log[sel]).length,tot=S.habits.length,pc=tot?Math.round(done/tot*100):0;
+ const strip=[...Array(6)].map((_,i)=>addD(today,i-3)).map(d=>`<button class="${ds(d)===sel?"on":""}" onclick="sel='${ds(d)}';render()">${DAYS[d.getDay()]}<b>${d.getDate()}</b></button>`).join("");
+ const msg=!tot?"Tambah kebiasaan dulu":pc==100?"Mantap, semua beres! 🎉":pc>=50?"Sedikit lagi! 💪":"Yuk mulai! 🚀";
+ const cards=S.habits.map(h=>{const wd=weekDays().map(d=>`<span class="d" style="${h.log[ds(d)]?"background:"+h.c:""}">${h.log[ds(d)]?"✓":""}</span>`).join("");const on=h.log[sel];
+ return `<div class="card"><div class="ic" style="background:${h.c}22">${h.e}</div><div class="mid" onclick="edit(${h.id})"><b>${esc(h.n)}</b><small>${esc(h.t||"")}${h.t?" · ":""}🔥 ${streak(h)} hari</small><div class="dots">${wd}</div></div><button class="chk" style="border-color:${h.c};background:${on?h.c:"transparent"}" onclick="toggle(${h.id})">${on?"✓":""}</button></div>`}).join("");
+ return `<h1>Halo 👋</h1><div class="sub">${DAYF[sd.getDay()]}, ${sd.getDate()} ${MON[sd.getMonth()]} · Yuk jaga kebiasaanmu!</div><div class="week">${strip}</div>
+ <div class="prog"><div><small>Progres ${sel===ds(today)?"hari ini":"hari ini (dipilih)"}</small><br><b>${done} dari ${tot}</b><br><small>${msg}</small></div><div class="ring" style="background:conic-gradient(#fff ${pc}%,#ffffff44 0)"><span>${pc}%</span></div></div>
+ <h2>Kebiasaan</h2>${cards||'<div class="empty">Belum ada kebiasaan.<br>Tekan tombol + untuk menambah.</div>'}`}
+function renderWeek(){
+ const wd=weekDays();
+ const head=wd.map(d=>`<div style="flex:1;text-align:center;font-size:11px;color:var(--m)">${DAYS[d.getDay()]}<br><b style="color:var(--t)">${d.getDate()}</b></div>`).join("");
+ const rows=S.habits.map(h=>`<div class="box"><div style="font-weight:700;margin-bottom:8px">${h.e} ${esc(h.n)}</div><div style="display:flex;gap:4px">${wd.map(d=>`<div style="flex:1;text-align:center"><button onclick="sel='${ds(d)}';toggle(${h.id})" style="width:36px;height:36px;border-radius:12px;border:0;color:#fff;font-weight:700;background:${h.log[ds(d)]?h.c:"var(--e)"}">${h.log[ds(d)]?"✓":""}</button></div>`).join("")}</div></div>`).join("");
+ return `<h1>Minggu Ini 📅</h1><div class="sub">Senin - Minggu</div><div style="display:flex;gap:4px;margin-bottom:8px;padding:0 8px">${head}</div>${rows||'<div class="empty">Belum ada kebiasaan.</div>'}`}
+function renderStats(){
+ const wd=weekDays(),per=wd.map(d=>S.habits.filter(h=>h.log[ds(d)]).length),mx=Math.max(1,S.habits.length);
+ const tc=S.habits.reduce((a,h)=>a+Object.keys(h.log).length,0),bs=Math.max(0,...S.habits.map(best));
+ let possible=0,doneN=0;for(let i=0;i<28;i++){const d=addD(today,-i);possible+=S.habits.length;doneN+=S.habits.filter(h=>h.log[ds(d)]).length}
+ const pct=possible?Math.round(doneN/possible*100):0;
+ const bars=wd.map((d,i)=>`<div class="bw"><div class="bar ${ds(d)===ds(today)?"t":""}" style="height:${per[i]/mx*120}px"></div>${DAYS[d.getDay()]}</div>`).join("");
+ const heat=[...Array(28)].map((_,i)=>{const d=addD(today,i-27);const n=S.habits.filter(h=>h.log[ds(d)]).length;return `<i style="opacity:${S.habits.length?.15+.85*n/S.habits.length:.15}"></i>`}).join("");
+ const top=[...S.habits].sort((a,b)=>streak(b)-streak(a))[0];
+ const tip=top&&streak(top)>0?`<b>Hebat!</b><br>${esc(top.n)} sudah ${streak(top)} hari beruntun. Pertahankan!`:`<b>Ayo mulai!</b><br>Centang satu kebiasaan hari ini untuk memulai streak.`;
+ return `<h1>Statistik 📊</h1><div class="sub">Ringkasan kebiasaanmu</div><div class="stats"><div class="st"><b>🔥 ${bs}</b><small>Streak terbaik</small></div><div class="st"><b>${pct}%</b><small>Selesai (28 hari)</small></div><div class="st"><b>${tc}</b><small>Total centang</small></div></div>
+ <div class="box"><h3>Tampilan mingguan (kebiasaan selesai per hari)</h3><div class="bars">${bars}</div></div><div class="box"><h3>Konsistensi 4 minggu terakhir</h3><div class="heat">${heat}</div></div><div class="tip">${tip}</div>`}
+function renderSet(){return `<h1>Atur ⚙️</h1><div class="sub">Data tersimpan di HP ini</div>
+ <div class="row"><span>Mode gelap</span><button class="btn" style="width:auto;padding:8px 18px" onclick="S.dark=!S.dark;save();render()">${S.dark?"Nyala":"Mati"}</button></div>
+ <div class="row"><span>Cadangkan data</span><button class="btn" style="width:auto;padding:8px 18px" onclick="exp()">Unduh</button></div>
+ <div class="row"><span>Hapus semua data</span><button class="btn r" style="width:auto;padding:8px 18px" onclick="if(confirm('Hapus semua kebiasaan dan riwayat?')){S={habits:[],dark:S.dark,seeded:true};save();render()}">Hapus</button></div>`}
+function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="kebiasaan-backup.json";a.click()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let form={};
+function edit(id){const h=id?S.habits.find(x=>x.id===id):null;form=h?{...h}:{e:EM[0],c:COL[0],n:"",t:""};form.id=id||0;
+ document.getElementById("sheet").innerHTML=`<h2>${h?"Ubah":"Tambah"} kebiasaan</h2><span class="lbl">Nama</span><input id="fn" maxlength="30" placeholder="Contoh: Olahraga" value="${esc(form.n)}"><span class="lbl">Target (opsional)</span><input id="ft" maxlength="24" placeholder="Contoh: 30 menit" value="${esc(form.t||"")}"><span class="lbl">Ikon</span><div class="pick" id="pe">${EM.map(x=>`<button class="${x===form.e?"on":""}" onclick="form.e='${x}';pk()">${x}</button>`).join("")}</div><span class="lbl">Warna</span><div class="pick col" id="pc">${COL.map(x=>`<button style="background:${x}" class="${x===form.c?"on":""}" onclick="form.c='${x}';pk()"></button>`).join("")}</div><button class="btn" onclick="sv()">Simpan</button>${h?'<button class="btn r" style="margin-top:8px" onclick="del()">Hapus kebiasaan</button>':""}<button class="btn g" onclick="cl()">Batal</button>`;
+ document.getElementById("modal").classList.add("s")}
+function pk(){form.n=document.getElementById("fn").value;form.t=document.getElementById("ft").value;[...document.querySelectorAll("#pe button")].forEach((b,i)=>b.className=EM[i]===form.e?"on":"");[...document.querySelectorAll("#pc button")].forEach((b,i)=>b.className=COL[i]===form.c?"on":"")}
+function cl(){document.getElementById("modal").classList.remove("s")}
+function sv(){const n=document.getElementById("fn").value.trim();if(!n){alert("Isi nama kebiasaan dulu ya");return}const t=document.getElementById("ft").value.trim();
+ if(form.id){const h=S.habits.find(x=>x.id===form.id);Object.assign(h,{n,t,e:form.e,c:form.c})}else S.habits.push({id:Date.now(),n,t,e:form.e,c:form.c,log:{}});save();cl();render()}
+function del(){if(confirm("Hapus kebiasaan ini beserta riwayatnya?")){S.habits=S.habits.filter(x=>x.id!==form.id);save();cl();render()}}
+document.getElementById("fab").onclick=()=>edit(0);
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")cl()};
+function render(){document.body.classList.toggle("dark",!!S.dark);
+ document.getElementById("app").innerHTML={today:renderToday,week:renderWeek,stats:renderStats,set:renderSet}[view]();
+ document.getElementById("fab").style.display=view==="set"?"none":"block";
+ document.getElementById("nav").innerHTML=[["today","⌂","Hari Ini"],["week","▦","Minggu"],["stats","▮","Statistik"],["set","≡","Atur"]].map(([k,i,l])=>`<button class="${view===k?"a":""}" onclick="view='${k}';render();scrollTo(0,0)"><i>${i}</i>${l}</button>`).join("")}
+render();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script></body></html>
